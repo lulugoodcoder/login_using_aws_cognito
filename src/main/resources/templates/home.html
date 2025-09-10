@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AWS Cognito Demo App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .auth-section {
+            text-align: center;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        .authenticated {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+        }
+        .unauthenticated {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            text-decoration: none;
+            display: inline-block;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .logout-btn {
+            background-color: #dc3545;
+        }
+        .logout-btn:hover {
+            background-color: #c82333;
+        }
+        .nav-links {
+            margin-top: 20px;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #007bff;
+            margin: 0 15px;
+        }
+        .nav-links a:hover {
+            text-decoration: underline;
+        }
+        .user-info {
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>AWS Cognito Demo App</h1>
+        <p>Secure authentication with AWS Cognito and Spring Security</p>
+    </div>
+
+    <!-- Authenticated User Section -->
+    <div sec:authorize="isAuthenticated()" class="auth-section authenticated">
+        <h2>Welcome Back!</h2>
+        <div class="user-info">
+            <p><strong>Username:</strong> <span th:text="${#authentication.name}">N/A</span></p>
+            <p><strong>Authentication Type:</strong> OAuth2 (AWS Cognito)</p>
+            <p><strong>Session Active:</strong> Yes</p>
+        </div>
+
+        <div class="nav-links">
+            <a th:href="@{/dashboard}">📊 Dashboard</a>
+            <a th:href="@{/profile}">👤 Profile</a>
+        </div>
+
+        <div style="margin-top: 20px;">
+            <a th:href="@{/logout}">
+                <button class="logout-btn">🚪 Log out</button>
+            </a>
+        </div>
+
+        <!-- Debug Information (remove in production) -->
+        <details style="margin-top: 20px;">
+            <summary>Debug: User Claims</summary>
+            <div class="user-info" style="max-height: 200px; overflow-y: auto;">
+                <pre th:text="${#authentication.getPrincipal()}">No claims available</pre>
+            </div>
+        </details>
+    </div>
+
+    <!-- Unauthenticated User Section -->
+    <div sec:authorize="isAnonymous()" class="auth-section unauthenticated">
+        <h2>Please Sign In</h2>
+        <p>Access your secure dashboard and profile information by signing in with AWS Cognito.</p>
+
+        <div style="margin: 20px 0;">
+            <a th:href="@{/oauth2/authorization/cognito}">
+                <button>🔐 Sign in with AWS Cognito</button>
+            </a>
+        </div>
+
+        <div style="font-size: 14px; color: #666; margin-top: 15px;">
+            <p>You will be redirected to AWS Cognito for secure authentication.</p>
+        </div>
+    </div>
+
+    <!-- Error Message Display -->
+    <div th:if="${param.error}" style="background-color: #f8d7da; color: #721c24; padding: 15px; border-radius: 5px; margin: 20px 0;">
+        <strong>Authentication Error:</strong> There was a problem signing you in. Please try again.
+    </div>
+
+    <!-- Features Section -->
+    <div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #dee2e6;">
+        <h3>App Features</h3>
+        <ul style="text-align: left;">
+            <li>🔐 Secure OAuth2 authentication with AWS Cognito</li>
+            <li>🎫 Session management and persistence</li>
+            <li>👤 User profile information access</li>
+            <li>📊 Protected dashboard area</li>
+            <li>🚪 Secure logout with Cognito</li>
+        </ul>
+    </div>
+</div>
+</body>
+</html>

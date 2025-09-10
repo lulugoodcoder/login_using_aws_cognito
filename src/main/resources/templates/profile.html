@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Profile - AWS Cognito Demo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f8f9fa;
+        }
+        .header {
+            background-color: #343a40;
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,.1);
+        }
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin: 0 15px;
+            padding: 8px 16px;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+        .nav-links a:hover {
+            background-color: #495057;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        .profile-card {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .profile-header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: white;
+            margin: 0 auto 20px auto;
+        }
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+            align-items: start;
+        }
+        .profile-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .profile-section h3 {
+            margin-top: 0;
+            color: #343a40;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .info-row:last-child {
+            border-bottom: none;
+        }
+        .info-label {
+            font-weight: bold;
+            color: #495057;
+        }
+        .info-value {
+            color: #6c757d;
+            word-break: break-all;
+        }
+        .btn {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            margin: 5px 10px 5px 0;
+            transition: background-color 0.3s;
+        }
+        .btn:hover {
+            background-color: #0056b3;
+        }
+        .btn-danger {
+            background-color: #dc3545;
+        }
+        .btn-danger:hover {
+            background-color: #c82333;
+        }
+        .attributes-section {
+            max-height: 400px;
+            overflow-y: auto;
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 20px;
+        }
+        .json-viewer {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .status-active {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .security-info {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        @media (max-width: 768px) {
+            .profile-grid {
+                grid-template-columns: 1fr;
+            }
+            .container {
+                padding: 0 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- Navigation Header -->
+<header class="header">
+    <div class="nav-container">
+        <h2>User Profile</h2>
+        <div class="nav-links">
+            <a th:href="@{/}">🏠 Home</a>
+            <a th:href="@{/dashboard}">📊 Dashboard</a>
+            <a th:href="@{/profile}">👤 Profile</a>
+            <a th:href="@{/logout}" class="btn btn-danger">🚪 Logout</a>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+    <!-- Profile Header -->
+    <div class="profile-card">
+        <div class="profile-header">
+            <div class="profile-avatar">
+                👤
+            </div>
+            <h1 th:text="${user?.fullName ?: user?.preferredUsername ?: 'User'}">User</h1>
+            <p style="color: #6c757d; margin: 0;">
+                Authenticated via AWS Cognito
+                <span class="status-badge status-active">ACTIVE</span>
+            </p>
+        </div>
+
+        <div class="profile-grid">
+            <!-- Basic Information -->
+            <div>
+                <div class="profile-section">
+                    <h3>📋 Basic Information</h3>
+                    <div class="info-row">
+                        <span class="info-label">Username:</span>
+                        <span class="info-value" th:text="${user?.preferredUsername ?: 'N/A'}">N/A</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Email:</span>
+                        <span class="info-value" th:text="${user?.email ?: 'N/A'}">N/A</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Full Name:</span>
+                        <span class="info-value" th:text="${user?.fullName ?: 'N/A'}">N/A</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Given Name:</span>
+                        <span class="info-value" th:text="${user?.givenName ?: 'N/A'}">N/A</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Family Name:</span>
+                        <span class="info-value" th:text="${user?.familyName ?: 'N/A'}">N/A</span>
+                    </div>
+                </div>
+
+                <div class="profile-section">
+                    <h3>🔐 Authentication Details</h3>
+                    <div class="info-row">
+                        <span class="info-label">Provider:</span>
+                        <span class="info-value">AWS Cognito</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Subject ID:</span>
+                        <span class="info-value" th:text="${user?.subject ?: 'N/A'}">N/A</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Issuer:</span>
+                        <span class="info-value" th:text="${user?.issuer ?: 'N/A'}">N/A</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Token Type:</span>
+                        <span class="info-value">OIDC JWT</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- All User Attributes -->
+            <div>
+                <div class="profile-section">
+                    <h3>🔍 All User Attributes</h3>
+                    <div class="attributes-section">
+                        <div th:if="${userAttributes != null and !userAttributes.isEmpty()}">
+                            <div th:each="attr : ${userAttributes}" class="info-row">
+                                <span class="info-label" th:text="${attr.key}">Key</span>
+                                <span class="info-value" th:text="${attr.value}">Value</span>
+                            </div>
+                        </div>
+                        <div th:if="${userAttributes == null or userAttributes.isEmpty()}">
+                            <p style="text-align: center; color: #6c757d;">No additional attributes available</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Raw User Object (for debugging) -->
+                <div class="profile-section">
+                    <h3>🐛 Debug Information</h3>
+                    <details>
+                        <summary style="cursor: pointer; padding: 10px 0;">View Raw User Object</summary>
+                        <div class="json-viewer" th:text="${user}">
+                            User object not available
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </div>
+
+        <!-- Security Information -->
+        <div class="security-info">
+            <h3 style="margin-top: 0;">🛡️ Security Information</h3>
+            <p><strong>Session Security:</strong> Your session is protected with industry-standard security measures:</p>
+            <ul style="margin: 10px 0;">
+                <li>OAuth 2.0 / OpenID Connect authentication</li>
+                <li>JWT tokens with digital signatures</li>
+                <li>Secure HTTP-only cookies</li>
+                <li>Automatic token refresh</li>
+                <li>Session timeout protection</li>
+            </ul>
+        </div>
+
+        <!-- Action Buttons -->
+        <div style="text-align: center; margin-top: 30px; padding-top: 30px; border-top: 2px solid #e9ecef;">
+            <a th:href="@{/dashboard}" class="btn">📊 Back to Dashboard</a>
+            <button onclick="refreshProfile()" class="btn">🔄 Refresh Profile</button>
+            <a th:href="@{/logout}" class="btn btn-danger">🚪 Logout</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    function refreshProfile() {
+        window.location.reload();
+    }
+
+    // Auto-refresh profile data every 10 minutes
+    setInterval(() => {
+        console.log('Auto-refreshing profile data...');
+        // You could implement an AJAX call here to refresh user data
+    }, 600000); // 10 minutes
+
+    // Check authentication status
+    function checkAuth() {
+        fetch('/api/auth-status')
+            .then(response => response.text())
+            .then(status => {
+                if (status === 'not-authenticated') {
+                    alert('Your session has expired. Redirecting to login...');
+                    window.location.href = '/';
+                }
+            })
+            .catch(error => console.error('Auth check failed:', error));
+    }
+
+    // Check auth status every 5 minutes
+    setInterval(checkAuth, 300000);
+</script>
+</body>
+</html>

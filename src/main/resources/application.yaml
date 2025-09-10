@@ -1,0 +1,68 @@
+spring:
+  application:
+    name: cognito-demo-app
+
+  # OAuth2 Configuration for AWS Cognito
+  security:
+    oauth2:
+      client:
+        registration:
+          cognito:
+            client-id: ${COGNITO_CLIENT_ID:5lvo7h05jf2jaf2e26djdigsc4}
+            client-secret: ${COGNITO_CLIENT_SECRET:}
+            scope:
+              - email
+              - openid
+              - profile
+              - phone
+            redirect-uri: ${COGNITO_REDIRECT_URI:http://localhost:8082/login/oauth2/code/cognito}
+            authorization-grant-type: authorization_code
+        provider:
+          cognito:
+            issuer-uri: ${COGNITO_ISSUER_URI:https://cognito-idp.us-west-1.amazonaws.com/us-west-1_7KSP3pwz7}
+            user-name-attribute: username
+            authorization-uri: ${COGNITO_DOMAIN:https://us-west-17KSP3pwz7.auth.us-west-1.amazoncognito.com}/oauth2/authorize
+            token-uri: ${COGNITO_DOMAIN:https://us-west-17KSP3pwz7.auth.us-west-1.amazoncognito.com}/oauth2/token
+            user-info-uri: ${COGNITO_DOMAIN:https://us-west-17KSP3pwz7.auth.us-west-1.amazoncognito.com}/oauth2/userInfo
+            jwk-set-uri: ${COGNITO_ISSUER_URI:https://cognito-idp.us-west-1.amazonaws.com/us-west-1_7KSP3pwz7}/.well-known/jwks.json
+
+  # Session Configuration
+  session:
+    store-type: none
+  #  timeout: none
+  #  redis:
+  #    flush-mode: on_save
+  #    namespace: spring:session
+
+  # Redis Configuration (optional - for session storage)
+  #redis:
+  #  host: ${REDIS_HOST:localhost}
+  #  port: ${REDIS_PORT:6379}
+  #  password: ${REDIS_PASSWORD:}
+  #  database: 0
+  #  timeout: 2000ms
+  #  jedis:
+  #    pool:
+  #      max-active: 8
+  #      max-wait: -1ms
+  #      max-idle: 8
+  #      min-idle: 0
+
+# Server Configuration
+server:
+  port: ${SERVER_PORT:8082}
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        max-age: 1800
+        http-only: true
+        secure: false # Set to true in production with HTTPS
+        same-site: lax
+
+# Logging Configuration
+logging:
+  level:
+    org.springframework.security: DEBUG
+    org.springframework.security.oauth2: DEBUG
+    root: INFO

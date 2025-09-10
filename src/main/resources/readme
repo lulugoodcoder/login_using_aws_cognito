@@ -1,0 +1,256 @@
+# AWS Cognito Authentication with Spring Boot - Complete Setup Guide
+
+## 🚀 Quick Start
+
+This guide will help you set up a complete AWS Cognito authentication system with session management in Spring Boot.
+
+## 📋 Prerequisites
+
+- Java 17 or higher
+- Maven 3.6+
+- AWS Account with Cognito User Pool configured
+- (Optional) Redis server for session storage
+
+## 🔧 Configuration Steps
+
+### 1. AWS Cognito Setup
+
+Before running the application, ensure your AWS Cognito User Pool is configured:
+
+1. **Create a User Pool** in AWS Cognito
+2. **Create an App Client** with the following settings:
+   - Enable OAuth 2.0 flows: Authorization code grant
+   - Allowed callback URLs: `http://localhost:8082/login/oauth2/code/cognito`
+   - Allowed sign-out URLs: `http://localhost:8082/`
+   - Allowed OAuth scopes: `openid`, `email`, `profile`, `phone`
+3. **Note down**:
+   - User Pool ID
+   - App Client ID
+   - App Client Secret
+   - User Pool Domain
+
+### 2. Environment Variables
+
+Set up these environment variables (or update `application.yml`):
+
+```bash
+export COGNITO_CLIENT_ID=your-client-id
+export COGNITO_CLIENT_SECRET=your-client-secret
+export COGNITO_ISSUER_URI=https://cognito-idp.region.amazonaws.com/user-pool-id
+export COGNITO_DOMAIN=https://your-domain.auth.region.amazoncognito.com
+export COGNITO_REDIRECT_URI=http://localhost:8080/login/oauth2/code/cognito
+```
+
+### 3. Application Properties
+
+Update your `application.yml` with your specific Cognito configuration:
+
+```yaml
+spring:
+  security:
+    oauth2:
+      client:
+        registration:
+          cognito:
+            client-id: ${COGNITO_CLIENT_ID}
+            client-secret: ${COGNITO_CLIENT_SECRET}
+            # ... other settings
+```
+
+## 🏗️ Project Structure
+
+```
+src/main/java/com/myorg/
+├── CognitoAuthApplication.java          # Main application class
+├── config/
+│   ├── CognitoLogoutHandler.java        # Custom logout handler
+│   ├── SecurityConfiguration.java       # Security configuration
+│   ├── SessionConfiguration.java        # Session management
+│   └── WebConfiguration.java            # Web MVC configuration
+└── controller/
+    └── MainController.java              # Main controller
+
+src/main/resources/
+├── application.yml                      # Application configuration
+└── templates/
+    ├── home.html                        # Home page template
+    ├── dashboard.html                   # Dashboard template
+    └── profile.html                     # Profile template
+```
+
+## 🔐 Authentication Flow
+
+1. **User visits home page** (`/`) - sees login button
+2. **Clicks "Sign in with AWS Cognito"** - redirects to Cognito hosted UI
+3. **User authenticates** with Cognito (username/password, MFA, etc.)
+4. **Cognito redirects back** to application with authorization code
+5. **Spring Security exchanges code** for access token and ID token
+6. **User session is created** and stored (in-memory or Redis)
+7. **User can access protected pages** like `/dashboard` and `/profile`
+
+## 🎯 Session Management Features
+
+### Automatic Session Handling
+- **Session Timeout**: 30 minutes of inactivity
+- **Session Storage**: In-memory (default) or Redis (production)
+- **Token Refresh**: Automatic OAuth token refresh
+- **Secure Cookies**: HTTP-only, secure cookies in production
+
+### Protected Routes
+- `/dashboard` - User dashboard with session info
+- `/profile` - Detailed user profile from Cognito
+- `/api/auth-status` - API endpoint to check authentication status
+
+### Session Persistence Between Pages
+The application maintains login state through:
+
+1. **Spring Security Context**: Stores authentication information
+2. **HTTP Session**: Maintains user session across requests
+3. **OAuth2 Tokens**: Stored securely and refreshed automatically
+4. **Session Attributes**: Custom user data stored in session
+
+## 🚀 Running the Application
+
+### Option 1: Using Maven
+```bash
+mvn spring-boot:run
+```
+
+### Option 2: Using JAR
+```bash
+mvn clean package
+java -jar target/MyApp-0.0.1-SNAPSHOT.jar
+```
+
+### Option 3: Using IDE
+Run `CognitoAuthApplication.java` directly from your IDE.
+
+## 🌐 Accessing the Application
+
+1. Open your browser and go to: `http://localhost:8080`
+2. Click **"Sign in with AWS Cognito"**
+3. Enter your Cognito credentials
+4. You'll be redirected to the dashboard upon successful authentication
+
+## 📱 Application Pages
+
+### Home Page (`/`)
+- Shows login/logout options
+- Displays current authentication status
+- Links to protected areas when authenticated
+
+### Dashboard (`/dashboard`)
+- Protected route requiring authentication
+- Shows user information and session details
+- Real-time session timer
+- Navigation to other protected pages
+
+### Profile (`/profile`)
+- Detailed user profile information from Cognito
+- Shows all available user attributes
+- Debug information for development
+
+## 🔒 Security Features
+
+- **OAuth 2.0 / OpenID Connect** authentication
+- **JWT token validation** with Cognito
+- **Session timeout** protection
+- **Secure logout** through Cognito
+- **CSRF protection** (configurable)
+- **Secure cookie** configuration
+
+## 🐳 Production Deployment
+
+### Redis Session Storage
+For production with multiple instances, enable Redis session storage:
+
+1. **Install Redis**
+2. **Update application.yml** with Redis connection details
+3. **Keep SessionConfiguration.java** for Redis session management
+
+### Environment-Specific Configuration
+Use Spring profiles for different environments:
+
+```yaml
+# application-production.yml
+spring:
+  session:
+    store-type: redis
+  redis:
+    host: your-redis-host
+    port: 6379
+server:
+  servlet:
+    session:
+      cookie:
+        secure: true  # Enable for HTTPS
+```
+
+## 🛠️ Customization Options
+
+### Adding New Protected Routes
+1. **Add route** in `SecurityConfiguration.java`:
+```java
+.requestMatchers("/new-page").authenticated()
+```
+
+2. **Create controller method**:
+```java
+@GetMapping("/new-page")
+public String newPage(Model model, HttpSession session) {
+    // Check session state
+    // Add data to model
+    return "new-page";
+}
+```
+
+3. **Create template** in `src/main/resources/templates/`
+
+### Custom User Attributes
+Access additional Cognito user attributes in your controllers:
+```java
+OidcUser user = (OidcUser) authentication.getPrincipal();
+String customAttribute = user.getAttribute("custom:department");
+```
+
+## 🔍 Troubleshooting
+
+### Common Issues
+
+1. **"Invalid redirect URI"**
+   - Verify callback URL in Cognito App Client settings
+   - Ensure redirect URI matches exactly
+
+2. **Session not persisting**
+   - Check session timeout settings
+   - Verify cookie configuration for your domain
+
+3. **Authentication failing**
+   - Verify Cognito configuration values
+   - Check application logs for OAuth errors
+   - Ensure user exists in Cognito User Pool
+
+### Debug Mode
+Enable debug logging in `application.yml`:
+```yaml
+logging:
+  level:
+    org.springframework.security: DEBUG
+    org.springframework.security.oauth2: DEBUG
+```
+
+## 📚 Additional Resources
+
+- [AWS Cognito Documentation](https://docs.aws.amazon.com/cognito/)
+- [Spring Security OAuth2 Documentation](https://docs.spring.io/spring-security/reference/servlet/oauth2/index.html)
+- [Spring Session Documentation](https://docs.spring.io/spring-session/reference/)
+
+## 💡 Best Practices
+
+1. **Use environment variables** for sensitive configuration
+2. **Enable Redis** for production session storage
+3. **Configure proper CORS** for cross-origin requests
+4. **Use HTTPS** in production
+5. **Implement proper error handling** for OAuth failures
+6. **Monitor session usage** and adjust timeouts as needed
+7. **Regularly rotate** Cognito app client secrets
